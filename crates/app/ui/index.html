@@ -82,42 +82,57 @@
       <h2 id="settings-title">設定</h2>
 
       <h3>エクスプローラーから開く</h3>
-      <p>どれも今のユーザーだけの設定です。管理者権限は要りません。切ると登録を消します。</p>
+      <!-- zip 版: アプリから登録する。Store 版（パッケージで動いているとき）は登録が効かないので出さない -->
+      <div class="integration" id="integration-zip">
+        <p>どれも今のユーザーだけの設定です。管理者権限は要りません。切ると登録を消します。</p>
 
-      <div class="moved" id="moved" hidden>
-        <p>登録されている場所が、今の exe の場所と違います。</p>
-        <button type="button" class="secondary" id="btn-repair">登録し直す</button>
+        <div class="moved" id="moved" hidden>
+          <p>登録されている場所が、今の exe の場所と違います。</p>
+          <button type="button" class="secondary" id="btn-repair">登録し直す</button>
+        </div>
+
+        <div class="setting">
+          <div>
+            <strong id="label-sendTo">「送る」に追加</strong>
+            <span>右クリックの「送る」から開けます。複数のファイルを選ぶと、1 つのウィンドウにまとめて開きます。</span>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="false" data-key="sendTo" aria-labelledby="label-sendTo"></button>
+        </div>
+        <div class="setting">
+          <div>
+            <strong id="label-contextMenu">右クリックメニューに追加</strong>
+            <span>zip と XML の右クリックに「XML Viewer で開く」を足します。Windows 11 では「その他のオプションを確認」の中に出ます。</span>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="false" data-key="contextMenu" aria-labelledby="label-contextMenu"></button>
+        </div>
+        <div class="setting">
+          <div>
+            <strong id="label-openWith">「プログラムから開く」の候補に登録</strong>
+            <span>zip と XML の「プログラムから開く」の一覧に、このアプリを出します。</span>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="false" data-key="openWith" aria-labelledby="label-openWith"></button>
+        </div>
+
+        <div class="howto">
+          <strong>XML をダブルクリックで開くには</strong>
+          <ol>
+            <li>上の「プログラムから開く」の候補に登録する</li>
+            <li>XML を右クリックして「プログラムから開く」→「別のプログラムを選択」</li>
+            <li>XML Viewer を選んで「常に使う」</li>
+          </ol>
+        </div>
       </div>
 
-      <div class="setting">
-        <div>
-          <strong id="label-sendTo">「送る」に追加</strong>
-          <span>右クリックの「送る」から開けます。複数のファイルを選ぶと、1 つのウィンドウにまとめて開きます。</span>
+      <!-- Store 版: 「プログラムから開く」はマニフェストの関連付けで、入れたときから出る -->
+      <div class="integration" id="integration-store" hidden>
+        <p>zip と XML の「プログラムから開く」の一覧に、このアプリが出ます。設定は要りません。</p>
+        <div class="howto">
+          <strong>XML をダブルクリックで開くには</strong>
+          <ol>
+            <li>XML を右クリックして「プログラムから開く」→「別のプログラムを選択」</li>
+            <li>このアプリを選んで「常に使う」</li>
+          </ol>
         </div>
-        <button type="button" class="switch" role="switch" aria-checked="false" data-key="sendTo" aria-labelledby="label-sendTo"></button>
-      </div>
-      <div class="setting">
-        <div>
-          <strong id="label-contextMenu">右クリックメニューに追加</strong>
-          <span>zip と XML の右クリックに「XML Viewer で開く」を足します。Windows 11 では「その他のオプションを確認」の中に出ます。</span>
-        </div>
-        <button type="button" class="switch" role="switch" aria-checked="false" data-key="contextMenu" aria-labelledby="label-contextMenu"></button>
-      </div>
-      <div class="setting">
-        <div>
-          <strong id="label-openWith">「プログラムから開く」の候補に登録</strong>
-          <span>zip と XML の「プログラムから開く」の一覧に、このアプリを出します。</span>
-        </div>
-        <button type="button" class="switch" role="switch" aria-checked="false" data-key="openWith" aria-labelledby="label-openWith"></button>
-      </div>
-
-      <div class="howto">
-        <strong>XML をダブルクリックで開くには</strong>
-        <ol>
-          <li>上の「プログラムから開く」の候補に登録する</li>
-          <li>XML を右クリックして「プログラムから開く」→「別のプログラムを選択」</li>
-          <li>XML Viewer を選んで「常に使う」</li>
-        </ol>
       </div>
 
       <h3>ウィンドウ</h3>

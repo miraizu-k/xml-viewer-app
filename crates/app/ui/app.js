@@ -23,6 +23,8 @@ const state = {
   zoom: 100,
   /** まとまりごとに最後に表示したページ（source id → page）。選び直したときに戻す。 */
   lastPages: new Map(),
+  /** パッケージ（Store 版）として動いているか。エクスプローラー連携をアプリから登録しない。 */
+  packaged: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -735,8 +737,15 @@ function openSettings() {
   $('settings').hidden = false;
   setBackgroundInert(true);
   $('settings-close').focus();
-  loadIntegration();
+  if (!state.packaged) loadIntegration();
   loadSettings();
+}
+
+/** Store 版では、エクスプローラー連携のスイッチの代わりに、「プログラムから開く」の説明を出す。 */
+function applyPackaged(packaged) {
+  state.packaged = packaged;
+  $('integration-zip').hidden = packaged;
+  $('integration-store').hidden = !packaged;
 }
 
 async function loadIntegration() {
@@ -909,7 +918,9 @@ async function init() {
   wire();
   let paths = [];
   try {
-    paths = (await api('startup')).paths;
+    const startup = await api('startup');
+    paths = startup.paths;
+    applyPackaged(startup.packaged);
   } catch (e) {
     toast(e.message);
   }
