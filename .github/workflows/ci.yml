@@ -65,6 +65,11 @@ jobs:
         shell: bash
         run: bash packaging/package.sh dist
 
+      # Microsoft Store に出す MSIX を、リリースと同じ手順で作る。
+      - name: MSIX を作る
+        shell: bash
+        run: bash packaging/msix.sh dist
+
       - uses: actions/upload-artifact@v7
         with:
           name: xml-viewer-${{ github.sha }}
