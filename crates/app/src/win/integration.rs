@@ -13,6 +13,7 @@ use windows::Win32::UI::Shell::{
 use windows::core::{HSTRING, Interface};
 use windows_registry::CURRENT_USER;
 
+use super::APP_NAME;
 use super::com::ensure_sta;
 use crate::api::{IntegrationItem, IntegrationState};
 
@@ -25,9 +26,12 @@ pub const OPEN_WITH: &str = "openWith";
 const EXTENSIONS: [&str; 2] = [".zip", ".xml"];
 /// 右クリックメニューの項目のキー名。
 const VERB: &str = "XmlViewer.Open";
-const MENU_LABEL: &str = "XML Viewer で開く";
-const APP_NAME: &str = "XML Viewer";
-const SHORTCUT_NAME: &str = "XML Viewer.lnk";
+/// 右クリックメニューの項目の名前。「{APP_NAME} で開く」。
+const MENU_LABEL: &str = "XML Viewer for e-Gov で開く";
+/// 「送る」のショートカットの名前。「送る」の一覧には拡張子を除いた名前が出る。
+const SHORTCUT_NAME: &str = "XML Viewer for e-Gov.lnk";
+/// 名前を「XML Viewer for e-Gov」にする前の「送る」のショートカット。残っていれば古い登録として扱い、登録し直すときに消す。
+const LEGACY_SHORTCUT_NAME: &str = "XML Viewer.lnk";
 
 /// エクスプローラー連携。
 pub struct Integration {
@@ -75,6 +79,10 @@ impl Integration {
         self.send_to.as_ref().map(|d| d.join(SHORTCUT_NAME))
     }
 
+    fn legacy_shortcut_path(&self) -> Option<PathBuf> {
+        self.send_to.as_ref().map(|d| d.join(LEGACY_SHORTCUT_NAME))
+    }
+
     /// 3 つの項目の状態。
     pub fn status(&self) -> Vec<IntegrationItem> {
         vec![
@@ -107,6 +115,12 @@ impl Integration {
         value.map(|v| v.eq_ignore_ascii_case(&self.command()))
     }
 
+    /// 登録があり、コマンドが今の exe を指していて、表示名も今のものか。登録が無ければ `None`。
+    /// 名前が古ければ（アプリの名前を変える前の登録）、exe を移したときと同じく「登録し直す」を出す。
+    fn same_entry(&self, command: Option<String>, name: Option<String>, expected_name: &str) -> Option<bool> {
+        self.same_command(command).map(|same| same && name.as_deref() == Some(expected_name))
+    }
+
     fn state_of(results: &[Option<bool>]) -> IntegrationState {
         if results.iter().all(|r| *r == Some(true)) {
             IntegrationState::On
@@ -122,7 +136,10 @@ impl Integration {
     fn context_menu_state(&self) -> IntegrationState {
         let results: Vec<Option<bool>> = EXTENSIONS
             .iter()
-            .map(|ext| self.same_command(read_default(&format!(r"{}\command", self.menu_key(ext)))))
+            .map(|ext| {
+                let key = self.menu_key(ext);
+                self.same_entry(read_default(&format!(r"{key}\command")), read_default(&key), MENU_LABEL)
+            })
             .collect();
         Self::state_of(&results)
     }
@@ -147,8 +164,9 @@ impl Integration {
     // ---- 「プログラムから開く」 ----
 
     fn open_with_state(&self) -> IntegrationState {
-        let command = self.same_command(read_default(&format!(r"{}\shell\open\command", self.app_key())));
-        Self::state_of(&[command])
+        let command = read_default(&format!(r"{}\shell\open\command", self.app_key()));
+        let name = read_value(&self.app_key(), "FriendlyAppName");
+        Self::state_of(&[self.same_entry(command, name, APP_NAME)])
     }
 
     fn add_open_with(&self) -> Result<(), String> {
@@ -175,6 +193,10 @@ impl Integration {
     // ---- 「送る」 ----
 
     fn send_to_state(&self) -> IntegrationState {
+        // 古い名前のショートカットが残っていれば、登録し直して消してもらう。
+        if self.legacy_shortcut_path().is_some_and(|p| p.exists()) {
+            return IntegrationState::Stale;
+        }
         let Some(path) = self.shortcut_path().filter(|p| p.exists()) else {
             return IntegrationState::Off;
         };
@@ -199,14 +221,12 @@ impl Integration {
             let file: IPersistFile = link.cast().map_err(err)?;
             file.Save(&HSTRING::from(path.as_os_str()), true).map_err(err)?;
         }
-        Ok(())
+        remove_if_exists(self.legacy_shortcut_path())
     }
 
     fn remove_send_to(&self) -> Result<(), String> {
-        match self.shortcut_path() {
-            Some(path) if path.exists() => std::fs::remove_file(path).map_err(|e| e.to_string()),
-            _ => Ok(()),
-        }
+        remove_if_exists(self.shortcut_path())?;
+        remove_if_exists(self.legacy_shortcut_path())
     }
 }
 
@@ -237,7 +257,19 @@ fn read_shortcut_target(path: &Path) -> Option<PathBuf> {
 }
 
 fn read_default(path: &str) -> Option<String> {
-    CURRENT_USER.open(path).ok()?.get_string("").ok()
+    read_value(path, "")
+}
+
+fn read_value(path: &str, name: &str) -> Option<String> {
+    CURRENT_USER.open(path).ok()?.get_string(name).ok()
+}
+
+/// ファイルがあれば消す。
+fn remove_if_exists(path: Option<PathBuf>) -> Result<(), String> {
+    match path {
+        Some(path) if path.exists() => std::fs::remove_file(path).map_err(|e| e.to_string()),
+        _ => Ok(()),
+    }
 }
 
 fn remove_tree(path: &str) -> Result<(), String> {
@@ -324,6 +356,46 @@ mod tests {
             current.set(key, true).unwrap();
         }
         assert_eq!(states(&current), [IntegrationState::On; 3]);
+
+        let _ = CURRENT_USER.remove_tree(&root);
+        let _ = std::fs::remove_dir_all(&send_to);
+    }
+
+    #[test]
+    fn names_follow_app_name() {
+        assert_eq!(MENU_LABEL, format!("{APP_NAME} で開く"));
+        assert_eq!(SHORTCUT_NAME, format!("{APP_NAME}.lnk"));
+    }
+
+    #[test]
+    fn detects_registration_with_old_name() {
+        let exe = std::env::current_exe().unwrap();
+        let (i, root, send_to) = integration("oldname", &exe.to_string_lossy());
+        for key in [SEND_TO, CONTEXT_MENU, OPEN_WITH] {
+            i.set(key, true).unwrap();
+        }
+        // 名前を「XML Viewer for e-Gov」にする前の登録に戻す（exe の場所は今のまま）。
+        std::fs::rename(send_to.join(SHORTCUT_NAME), send_to.join(LEGACY_SHORTCUT_NAME)).unwrap();
+        for ext in EXTENSIONS {
+            CURRENT_USER.create(i.menu_key(ext)).unwrap().set_string("", "XML Viewer で開く").unwrap();
+        }
+        CURRENT_USER.create(i.app_key()).unwrap().set_string("FriendlyAppName", "XML Viewer").unwrap();
+        assert_eq!(states(&i), [IntegrationState::Stale; 3]);
+
+        // 登録し直すと、今の名前になり、古い名前のショートカットは消える。
+        for key in [SEND_TO, CONTEXT_MENU, OPEN_WITH] {
+            i.set(key, true).unwrap();
+        }
+        assert_eq!(states(&i), [IntegrationState::On; 3]);
+        assert!(!send_to.join(LEGACY_SHORTCUT_NAME).exists());
+        assert_eq!(read_default(&i.menu_key(".xml")).as_deref(), Some(MENU_LABEL));
+        assert_eq!(read_value(&i.app_key(), "FriendlyAppName").as_deref(), Some(APP_NAME));
+
+        // 古い名前のショートカットだけが残っていても、外すと消える。
+        std::fs::rename(send_to.join(SHORTCUT_NAME), send_to.join(LEGACY_SHORTCUT_NAME)).unwrap();
+        i.set(SEND_TO, false).unwrap();
+        assert!(!send_to.join(LEGACY_SHORTCUT_NAME).exists());
+        assert_eq!(states(&i)[0], IntegrationState::Off);
 
         let _ = CURRENT_USER.remove_tree(&root);
         let _ = std::fs::remove_dir_all(&send_to);

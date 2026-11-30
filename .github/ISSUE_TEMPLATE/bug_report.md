@@ -21,6 +21,6 @@ labels: bug
 
 ## 環境
 
-- XML Viewer のバージョン:
+- XML Viewer for e-Gov のバージョン:
 - Windows のバージョン:
 - 文書の種類（例: 年金機構の返戻票）:

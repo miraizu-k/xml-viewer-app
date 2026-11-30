@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>XML Viewer</title>
+<title>XML Viewer for e-Gov</title>
 <link rel="stylesheet" href="app.css">
 <script src="app.js" defer></script>
 </head>
@@ -87,7 +87,7 @@
         <p>どれも今のユーザーだけの設定です。管理者権限は要りません。切ると登録を消します。</p>
 
         <div class="moved" id="moved" hidden>
-          <p>登録されている場所が、今の exe の場所と違います。</p>
+          <p>登録の内容が古くなっています（exe を移したときや、アプリの名前が変わったときに出ます）。</p>
           <button type="button" class="secondary" id="btn-repair">登録し直す</button>
         </div>
 
@@ -101,7 +101,7 @@
         <div class="setting">
           <div>
             <strong id="label-contextMenu">右クリックメニューに追加</strong>
-            <span>zip と XML の右クリックに「XML Viewer で開く」を足します。Windows 11 では「その他のオプションを確認」の中に出ます。</span>
+            <span>zip と XML の右クリックに「XML Viewer for e-Gov で開く」を足します。Windows 11 では「その他のオプションを確認」の中に出ます。</span>
           </div>
           <button type="button" class="switch" role="switch" aria-checked="false" data-key="contextMenu" aria-labelledby="label-contextMenu"></button>
         </div>
@@ -118,7 +118,7 @@
           <ol>
             <li>上の「プログラムから開く」の候補に登録する</li>
             <li>XML を右クリックして「プログラムから開く」→「別のプログラムを選択」</li>
-            <li>XML Viewer を選んで「常に使う」</li>
+            <li>XML Viewer for e-Gov を選んで「常に使う」</li>
           </ol>
         </div>
       </div>
@@ -130,7 +130,7 @@
           <strong>XML をダブルクリックで開くには</strong>
           <ol>
             <li>XML を右クリックして「プログラムから開く」→「別のプログラムを選択」</li>
-            <li>このアプリを選んで「常に使う」</li>
+            <li>XML Viewer for e-Gov を選んで「常に使う」</li>
           </ol>
         </div>
       </div>

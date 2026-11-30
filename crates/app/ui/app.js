@@ -29,6 +29,9 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+/** アプリの表示名（Rust の `win::APP_NAME` と同じ）。ウィンドウのタイトルに使う。 */
+const APP_NAME = 'XML Viewer for e-Gov';
+
 const ICON_CLOSE = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" fill="none" stroke-width="1.3"/></svg>';
 const ICON_OPEN = '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5 2.5H2.5v8h8V8M7.5 2.5h3v3M10.5 2.5L6 7"/></svg>';
 const ICON_WARN = '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M6.5 1.5l5.5 10h-11z"/><path d="M6.5 5.5v3M6.5 10v.5"/></svg>';
@@ -113,7 +116,7 @@ function showEmpty() {
   $('empty').hidden = false;
   $('list').hidden = true;
   $('view').hidden = true;
-  document.title = 'XML Viewer';
+  document.title = APP_NAME;
   setDocumentControls(false);
   renderRecent();
 }
@@ -246,7 +249,7 @@ function select(source, page = pageToShow(source)) {
   state.showSeq += 1;
   state.current = { source: source.id, page: null };
   renderList();
-  document.title = `${source.name} - XML Viewer`;
+  document.title = `${source.name} - ${APP_NAME}`;
   if (source.kind === 'xml') {
     const lines = [`${source.name} には、表示用のスタイルシート（XSL）の指定がありません。`];
     if (source.pages.length) lines.push('同じフォルダのほかのページは、左の一覧から表示できます。');
@@ -406,13 +409,13 @@ async function showPage(sourceId, pageIndex, fragment = '') {
     // 一覧では選んだ状態になっているので、前の文書を出したままにしない。
     if (seq === state.showSeq) {
       const source = state.sources.find((s) => s.id === sourceId);
-      document.title = source ? `${source.name} - XML Viewer` : 'XML Viewer';
+      document.title = source ? `${source.name} - ${APP_NAME}` : APP_NAME;
       showMessage('このページは表示できません', [e.message]);
     }
     return;
   }
   if (seq !== state.showSeq) return;
-  document.title = `${data.title} - XML Viewer`;
+  document.title = `${data.title} - ${APP_NAME}`;
 
   if (data.error) {
     const e = data.error;

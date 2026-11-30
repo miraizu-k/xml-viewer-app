@@ -61,6 +61,6 @@ pub fn pick_files(owner: isize) -> Result<Vec<PathBuf>, String> {
 pub fn error_box(text: &str) {
     // SAFETY: 文字列は呼び出しの間生きている。
     unsafe {
-        MessageBoxW(None, &HSTRING::from(text), &HSTRING::from("XML Viewer"), MB_OK | MB_ICONERROR);
+        MessageBoxW(None, &HSTRING::from(text), &HSTRING::from(super::APP_NAME), MB_OK | MB_ICONERROR);
     }
 }
