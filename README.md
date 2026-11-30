@@ -61,6 +61,8 @@ exe に署名をしていないので、初めて起動するときに SmartScre
 - zip は一時フォルダ（`%TEMP%\xml-viewer`）に展開し、閉じたときとアプリの終了時に削除します。展開先の外を指すエントリは展開しません
 - 最近開いたファイルとして記録するのはパスと日時だけで、文書の中身は保存しません
 
+詳しくは [プライバシーポリシー](https://github.com/miraizu-k/xml-viewer-app/blob/main/PRIVACY.md) を見てください。
+
 ## 不具合の報告
 
 [Issues](https://github.com/miraizu-k/xml-viewer-app/issues) で受け付けています。
