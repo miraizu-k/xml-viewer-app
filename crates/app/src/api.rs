@@ -44,6 +44,9 @@ pub trait Platform: Send + Sync {
     fn open_url(&self, url: &str) -> Result<(), String>;
     /// ファイル選択ダイアログを出す。取り消されたら空。
     fn pick_files(&self) -> Result<Vec<PathBuf>, String>;
+    /// パッケージ（Store 版）として動いているか。
+    /// Store 版ではエクスプローラー連携の登録が効かないので、画面には出さず、呼ばれても断る。
+    fn packaged(&self) -> bool;
     /// エクスプローラー連携の状態。
     fn integration_status(&self) -> Result<Vec<IntegrationItem>, String>;
     /// エクスプローラー連携を入れる・外す。
@@ -282,13 +285,18 @@ impl Api {
                 self.recent.clear().map_err(|e| ApiError::new("io", e.to_string()))?;
                 Ok(json!({ "items": [] }))
             }
-            "integration" => self.integration_status(),
+            "integration" => {
+                self.ensure_unpackaged()?;
+                self.integration_status()
+            }
             "integrationSet" => {
+                self.ensure_unpackaged()?;
                 let args: IntegrationArgs = parse(body)?;
                 self.platform.integration_set(&args.key, args.enabled).map_err(|e| ApiError::new("integration", e))?;
                 self.integration_status()
             }
             "integrationRepair" => {
+                self.ensure_unpackaged()?;
                 let items = self.platform.integration_status().map_err(|e| ApiError::new("integration", e))?;
                 for item in items.iter().filter(|i| i.state == IntegrationState::Stale) {
                     self.platform.integration_set(&item.key, true).map_err(|e| ApiError::new("integration", e))?;
@@ -309,7 +317,10 @@ impl Api {
 
     fn startup(&self) -> Value {
         let paths = self.state().startup_paths.take().unwrap_or_default();
-        json!({ "paths": paths.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>() })
+        json!({
+            "paths": paths.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>(),
+            "packaged": self.platform.packaged(),
+        })
     }
 
     /// ほかの起動から渡されたパスを受け取る（ウィンドウを 1 つにまとめる設定）。
@@ -458,6 +469,16 @@ impl Api {
     fn pick(&self) -> Result<Value, ApiError> {
         let paths = self.platform.pick_files().map_err(|e| ApiError::new("dialog", e))?;
         Ok(json!({ "paths": paths.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>() }))
+    }
+
+    /// Store 版では、エクスプローラー連携の呼び出しを断る。
+    ///
+    /// 書き込みはアプリの中からは読めるので、断らないと、効いていないのに「登録済み」と表示される。
+    fn ensure_unpackaged(&self) -> Result<(), ApiError> {
+        if self.platform.packaged() {
+            return Err(ApiError::new("integration", "Store 版では、エクスプローラー連携をアプリから登録できません。"));
+        }
+        Ok(())
     }
 
     fn integration_status(&self) -> Result<Value, ApiError> {

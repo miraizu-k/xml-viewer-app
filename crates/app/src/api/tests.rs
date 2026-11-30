@@ -62,6 +62,7 @@ impl Transformer for FakeTransformer {
 struct FakePlatform {
     calls: Arc<Mutex<Vec<String>>>,
     picked: Vec<PathBuf>,
+    packaged: bool,
     integration: Arc<Mutex<Vec<IntegrationItem>>>,
 }
 
@@ -77,6 +78,9 @@ impl Platform for FakePlatform {
     }
     fn pick_files(&self) -> Result<Vec<PathBuf>, String> {
         Ok(self.picked.clone())
+    }
+    fn packaged(&self) -> bool {
+        self.packaged
     }
     fn integration_status(&self) -> Result<Vec<IntegrationItem>, String> {
         Ok(self.integration.lock().unwrap().clone())
@@ -111,8 +115,8 @@ fn call(api: &Api, cmd: &str, args: Value) -> Value {
 fn startup_returns_paths_only_once() {
     let work = Work::new("startup");
     let api = api(&work, FakePlatform::default(), vec![PathBuf::from("C:\\a.zip")]);
-    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": ["C:\\a.zip"] }));
-    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": [] }));
+    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": ["C:\\a.zip"], "packaged": false }));
+    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": [], "packaged": false }));
 }
 
 #[test]
@@ -121,7 +125,10 @@ fn hand_over_before_startup_adds_to_startup_paths() {
     let api = api(&work, FakePlatform::default(), vec![PathBuf::from("C:\\a.zip")]);
     assert_eq!(api.hand_over(vec![PathBuf::from("C:\\b.zip"), PathBuf::from("C:\\c.xml")]), HandOver::Queued);
     assert_eq!(api.hand_over(vec![]), HandOver::Queued);
-    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": ["C:\\a.zip", "C:\\b.zip", "C:\\c.xml"] }));
+    assert_eq!(
+        call(&api, "startup", json!({})),
+        json!({ "paths": ["C:\\a.zip", "C:\\b.zip", "C:\\c.xml"], "packaged": false })
+    );
 }
 
 #[test]
@@ -130,7 +137,7 @@ fn hand_over_after_startup_is_delivered_until_shutdown() {
     let api = api(&work, FakePlatform::default(), vec![]);
     call(&api, "startup", json!({}));
     assert_eq!(api.hand_over(vec![PathBuf::from("C:\\b.zip")]), HandOver::Deliver(vec![PathBuf::from("C:\\b.zip")]));
-    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": [] }));
+    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": [], "packaged": false }));
     api.shutdown();
     assert_eq!(api.hand_over(vec![PathBuf::from("C:\\c.zip")]), HandOver::Closed);
 }
@@ -384,6 +391,27 @@ fn integration_set_and_repair() {
     assert_eq!(res["items"][1]["state"], "on");
     let res = call(&api, "integrationRepair", json!({}));
     assert_eq!(res["items"][0]["state"], "on");
+}
+
+#[test]
+fn packaged_app_reports_it_and_refuses_integration() {
+    let work = Work::new("packaged");
+    let platform = FakePlatform { packaged: true, ..FakePlatform::default() };
+    *platform.integration.lock().unwrap() =
+        vec![IntegrationItem { key: "contextMenu".into(), state: IntegrationState::Stale }];
+    let api = api(&work, platform.clone(), vec![PathBuf::from("C:\\a.zip")]);
+    assert_eq!(call(&api, "startup", json!({})), json!({ "paths": ["C:\\a.zip"], "packaged": true }));
+
+    for (cmd, args) in [
+        ("integration", json!({})),
+        ("integrationSet", json!({ "key": "contextMenu", "enabled": true })),
+        ("integrationRepair", json!({})),
+    ] {
+        let err = api.handle(cmd, args.to_string().as_bytes()).unwrap_err();
+        assert_eq!(err.kind, "integration", "{cmd}");
+    }
+    // 登録には触れていない。
+    assert_eq!(platform.integration.lock().unwrap()[0].state, IntegrationState::Stale);
 }
 
 #[test]

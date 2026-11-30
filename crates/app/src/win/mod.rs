@@ -8,6 +8,7 @@
 mod com;
 mod dialog;
 mod integration;
+mod package;
 mod shell;
 mod single_window;
 
@@ -84,6 +85,8 @@ impl AppPaths {
 struct WinPlatform {
     owner: isize,
     integration: integration::Integration,
+    /// パッケージ（Store 版）として動いているか。起動時に 1 回だけ調べる。
+    packaged: bool,
     proxy: EventLoopProxy<UserEvent>,
 }
 
@@ -98,6 +101,10 @@ impl Platform for WinPlatform {
 
     fn pick_files(&self) -> Result<Vec<PathBuf>, String> {
         dialog::pick_files(self.owner)
+    }
+
+    fn packaged(&self) -> bool {
+        self.packaged
     }
 
     fn integration_status(&self) -> Result<Vec<IntegrationItem>, String> {
@@ -166,6 +173,7 @@ fn run_inner() -> Result<(), String> {
     let platform = WinPlatform {
         owner: window.hwnd(),
         integration: integration::Integration::current(),
+        packaged: package::is_packaged(),
         proxy: event_loop.create_proxy(),
     };
     let api = Arc::new(Api::new(
