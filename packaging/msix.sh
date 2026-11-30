@@ -50,5 +50,8 @@ if [ -z "$makeappx" ]; then
 fi
 name="xml-viewer-v$version.msix"
 rm -f "$out/$name"
-"$makeappx" pack /d "$(cygpath -w "$stage")" /p "$(cygpath -w "$out/$name")" /o
+# Git Bash は / で始まる引数をパスとみなして書き換える（/d が D:/ になる）ので、この呼び出しでは止める。
+# パスは cygpath で Windows の形にしてから渡す。
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \
+  "$makeappx" pack /d "$(cygpath -w "$stage")" /p "$(cygpath -w "$out/$name")" /o
 echo "$out/$name"
