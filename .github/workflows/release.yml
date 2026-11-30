@@ -42,6 +42,17 @@ jobs:
         shell: bash
         run: bash packaging/package.sh dist
 
+      # Microsoft Store に出す MSIX。署名していない MSIX は Store の外では入れられないので、
+      # Releases には載せず、ワークフローの成果物にする。Partner Center にはこれを出す。
+      - name: MSIX を作る
+        shell: bash
+        run: bash packaging/msix.sh msix
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xml-viewer-${{ github.ref_name }}-msix
+          path: msix/
+
       - name: リリースを作る
         shell: bash
         env:

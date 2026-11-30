@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- アプリのアイコン。MSIX の画像（Assets/）は packaging/msix/assets.sh でここから作る -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="24" x2="0" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e8effa"/>
+    </linearGradient>
+  </defs>
+  <!-- 青い角丸の下地 -->
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <!-- 紙（中心を基準に 0.74 倍） -->
+  <g transform="translate(128 128) scale(0.74) translate(-128 -128)">
+    <path d="M64 24 H160 L208 72 V216 A16 16 0 0 1 192 232 H64 A16 16 0 0 1 48 216 V40 A16 16 0 0 1 64 24 Z" fill="url(#paper)"/>
+    <polygon points="160,24 160,64 168,72 208,72" fill="#becfec"/>
+    <polyline points="160,24 160,64 168,72 208,72" fill="none" stroke="#17326b" stroke-width="5.6" stroke-linejoin="round"/>
+    <g fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="92,100 62,132 92,164" stroke-width="20"/>
+      <polyline points="164,100 194,132 164,164" stroke-width="20"/>
+      <line x1="140" y1="90" x2="116" y2="174" stroke-width="17"/>
+    </g>
+  </g>
+</svg>
