@@ -35,6 +35,10 @@ use xml_viewer_core::xslt::Msxml;
 use self::single_window::{Listener, Role, Ticket};
 use crate::api::{Api, HandOver, IntegrationItem, Platform};
 
+/// アプリの表示名。ウィンドウのタイトル、エラーの見出し、エクスプローラー連携の項目に使う。
+/// Store に出す名前（マニフェストの DisplayName）と同じにする。
+pub const APP_NAME: &str = "XML Viewer for e-Gov";
+
 const APP_URL: &str = "http://app.localhost/";
 
 /// 画面のページに付ける CSP。表示する文書（Blob の iframe）にも引き継がれる。
@@ -164,7 +168,7 @@ fn run_inner() -> Result<(), String> {
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let window = WindowBuilder::new()
-        .with_title("XML Viewer")
+        .with_title(APP_NAME)
         .with_inner_size(LogicalSize::new(1180.0, 820.0))
         .with_min_inner_size(LogicalSize::new(760.0, 480.0))
         .build(&event_loop)
@@ -231,7 +235,7 @@ fn run_inner() -> Result<(), String> {
                 let _ = webview.evaluate_script(&js);
             }
             Event::UserEvent(UserEvent::Title(title)) => {
-                window.set_title(if title.is_empty() { "XML Viewer" } else { &title });
+                window.set_title(if title.is_empty() { APP_NAME } else { &title });
             }
             // 閉じようとしているとき、または受け付けの側がもう断った（送った側が自分で開いた）ときは、開かない。
             Event::UserEvent(UserEvent::Open(paths, ticket)) => {

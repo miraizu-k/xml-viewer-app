@@ -1,10 +1,12 @@
-# XML Viewer
+# XML Viewer for e-Gov
 
 e-Gov などで受け取る電子公文書（XML + XSL）を、Windows でそのまま見るためのビューアです。
 zip をウィンドウにドロップすると、中の表示できるページが一覧に並び、選んだページを表示します。
+デジタル庁や e-Gov とは関係のないアプリです。
 
 A viewer for Japanese electronic official documents (XML + XSL, e.g. from e-Gov) on Windows.
 Drop a zip and it lists the pages that have an XSL stylesheet, then shows the selected page transformed by the MSXML 6 built into Windows.
+This is an independent app, not affiliated with the Digital Agency of Japan or e-Gov.
 
 ## 動作環境
 
@@ -35,7 +37,7 @@ exe に署名をしていないので、初めて起動するときに SmartScre
 - 印刷は Ctrl + P。PDF は印刷ダイアログの「PDF として保存」で作ります
 - 何も開いていないときの画面に、最近開いたファイルが出ます
 - 「設定」から、エクスプローラーの「送る」・右クリックメニュー・「プログラムから開く」に登録できます。今のユーザーだけの設定で、管理者権限は要りません。切ると登録を消します
-- exe を別の場所に移したときは、「設定」の「登録し直す」で登録を今の場所に合わせます
+- exe を別の場所に移したときは、「設定」の「登録し直す」で登録を今の場所に合わせます。アプリの名前が「XML Viewer」だったころ（v0.3.1 まで）に登録した項目も、「登録し直す」で今の名前になります
 - 「設定」の「ウィンドウを 1 つにまとめる」を入れると、エクスプローラーや exe へのドロップから開いたときに、新しいウィンドウを出さず、開いているウィンドウで開きます
 
 ## 新しいバージョンへの更新
