@@ -7,6 +7,11 @@ zip をウィンドウにドロップすると、中の表示できるページ�
 A viewer for Japanese electronic official documents (XML + XSL, e.g. from e-Gov) on Windows.
 Drop a zip and it lists the pages that have an XSL stylesheet, then shows the selected page transformed by the MSXML 6 built into Windows.
 This is an independent app, not affiliated with the Digital Agency of Japan or e-Gov.
+Get it from the Microsoft Store, or download the zip from Releases.
+
+<a href="https://apps.microsoft.com/detail/9nzh4xslnlf5"><img src="https://get.microsoft.com/images/ja%20dark.svg" width="200" alt="Microsoft Store から入手"></a>
+
+Microsoft Store: https://apps.microsoft.com/detail/9nzh4xslnlf5
 
 ## 動作環境
 
@@ -15,7 +20,19 @@ This is an independent app, not affiliated with the Digital Agency of Japan or e
 
 Visual C++ ランタイムは exe に含めているので、別に入れる必要はありません。
 
-## ダウンロードと起動
+## 入手と起動
+
+Microsoft Store 版と zip 版があります。どちらも同じアプリで、違うのは入れ方、更新のしかた、エクスプローラーへの登録のしかたです。
+Store を使える PC では、Store 版をおすすめします。
+
+### Microsoft Store 版
+
+1. [Microsoft Store のページ](https://apps.microsoft.com/detail/9nzh4xslnlf5) からインストールします
+2. スタートメニューの「XML Viewer for e-Gov」から起動します
+
+SmartScreen の警告は出ません。
+
+### zip 版（Store を使えない PC 向け）
 
 インストールは要りません。
 
@@ -30,17 +47,31 @@ exe に署名をしていないので、初めて起動するときに SmartScre
 
 ## 使い方
 
-- 開き方: exe のアイコンにドロップ、ウィンドウにドロップ、「開く」ボタン、コマンドライン（`xml-viewer.exe パス...`）
+- 開き方: ウィンドウにドロップ、「開く」ボタン、コマンドライン（`xml-viewer.exe パス...`）。zip 版は、exe のアイコンへのドロップでも開けます
 - 開けるもの: zip、XML（`xml-stylesheet` で指定された同じフォルダの XSL を読む）、フォルダ
 - 文書の中のリンクで、ほかのページに移れます。PDF などアプリで表示しないファイルは、既定のアプリで開きます
 - 文書だけを拡大・縮小できます（ツールバーの − / +、Ctrl + ホイール、Ctrl + + / Ctrl + −、Ctrl + 0 で 100%）。印刷は 100% のままです
 - 印刷は Ctrl + P。PDF は印刷ダイアログの「PDF として保存」で作ります
 - 何も開いていないときの画面に、最近開いたファイルが出ます
-- 「設定」から、エクスプローラーの「送る」・右クリックメニュー・「プログラムから開く」に登録できます。今のユーザーだけの設定で、管理者権限は要りません。切ると登録を消します
-- exe を別の場所に移したときは、「設定」の「登録し直す」で登録を今の場所に合わせます。アプリの名前が「XML Viewer」だったころ（v0.3.1 まで）に登録した項目も、「登録し直す」で今の名前になります
 - 「設定」の「ウィンドウを 1 つにまとめる」を入れると、エクスプローラーや exe へのドロップから開いたときに、新しいウィンドウを出さず、開いているウィンドウで開きます
 
+### エクスプローラーから開く
+
+Store 版:
+
+- zip と XML の「プログラムから開く」の一覧に、インストールしたときから出ます。設定は要りません
+- XML をダブルクリックで開くようにするには、XML を右クリックして「プログラムから開く」→「別のプログラムを選択」→「XML Viewer for e-Gov」を選んで「常に使う」にします
+
+zip 版:
+
+- 「設定」から、エクスプローラーの「送る」・右クリックメニュー・「プログラムから開く」に登録できます。今のユーザーだけの設定で、管理者権限は要りません。切ると登録を消します
+- exe を別の場所に移したときは、「設定」の「登録し直す」で登録を今の場所に合わせます。アプリの名前が「XML Viewer」だったころ（v0.3.1 まで）に登録した項目も、「登録し直す」で今の名前になります
+
 ## 新しいバージョンへの更新
+
+Store 版は、Microsoft Store が自動で更新します。
+
+zip 版は、次の手順で更新します。
 
 1. アプリを閉じます
 2. 新しい zip をダウンロードして展開します
@@ -50,10 +81,26 @@ exe に署名をしていないので、初めて起動するときに SmartScre
 
 ## アプリの削除
 
+Store 版は、Windows の「設定」→「アプリ」→「インストールされているアプリ」からアンインストールします。
+
+zip 版は、次の手順で削除します。
+
 1. 「設定」でエクスプローラーへの登録をすべて切ります
 2. exe を置いたフォルダごと削除します
 
 先にフォルダを削除すると、エクスプローラーに登録した項目が残ります。
+
+削除したあとに端末に残るものは、[プライバシーポリシー](https://github.com/miraizu-k/xml-viewer-app/blob/main/PRIVACY.md) の「端末に保存するもの」を見てください。
+
+## zip 版から Store 版への乗り換え
+
+1. zip 版の「設定」で、エクスプローラーへの登録をすべて切ります
+2. zip 版の exe を置いたフォルダを削除します
+3. Store 版をインストールします
+
+最近開いたファイルと設定は、Store 版に引き継がれます。
+
+zip 版で登録した項目は、Store 版からは消せません。登録を切らずにフォルダを削除してしまったときは、zip 版をもう一度展開して起動し、「設定」で切ってください。
 
 ## プライバシーと安全性
 
@@ -76,5 +123,5 @@ Issue は誰でも見られます。再現に文書が必要なときは、個�
 
 ## ライセンス
 
-[MIT](https://github.com/miraizu-k/xml-viewer-app/blob/main/LICENSE)。zip には `LICENSE.txt` として入れています。
-exe に含まれるサードパーティのソフトウェアのライセンスは、zip の中の `THIRD-PARTY-LICENSES.txt` にまとめています。
+[MIT](https://github.com/miraizu-k/xml-viewer-app/blob/main/LICENSE)。zip 版と Store 版のどちらにも、`LICENSE.txt` として入れています。
+exe に含まれるサードパーティのソフトウェアのライセンスは、同じく `THIRD-PARTY-LICENSES.txt` にまとめています。
